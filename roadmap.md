@@ -22,3 +22,7 @@
 - [x] Pale blue bubbles, new move-date wording, icon tip opens the real eight-icon menu right after an item is added (verified at 320/360/390/430px with a temporary test account).
 - [x] Admin-only tutorial test mode (tester list in backend; verified ordinary account has no entry, tester replays record nothing).
 - [ ] Two-account shared-project independence check and real-device check — need a second account / native builds.
+
+# Next version (after 6.1.82 / 124, 1.3.38 / 165)
+
+- [ ] In-project share entry (share-2 icon right of 總覽, reuse the lobby's existing share dialog and permissions; spec: user upload "請在目前 PeiTravel 專案內新增分享入口") — deferred by the user to the next version; bump both platforms by one when built.
