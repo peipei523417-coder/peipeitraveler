@@ -86,6 +86,23 @@ CREATE TABLE public.user_tutorial_seen (
 -- No row = not seen yet. RLS: owner SELECT / INSERT only (authenticated); no UPDATE / DELETE.
 ```
 
+
+### 1.3c `user_roles` — 測試人員名單（教學測試模式）
+
+```sql
+CREATE TYPE public.app_role AS ENUM ('tutorial_tester');
+CREATE TABLE public.user_roles (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  role public.app_role NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id, role)
+);
+```
+
+- RLS：登入者只能 SELECT 自己的列；App 端無 INSERT / UPDATE / DELETE（僅後端管理）。
+- `tutorial_tester` 帳號在行程頁可重播教學提示，重播不寫入 `user_tutorial_seen`。
+
 ### 1.4 `project_collaborators` — 專案協作者
 
 ```sql

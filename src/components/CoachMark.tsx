@@ -140,9 +140,21 @@ export function CoachMark({ anchorSelector, text, companionSelector, onAnchorRea
   const visible = !!layout;
   useEffect(() => {
     if (!visible) return;
-    const handler = () => dismissRef.current();
-    document.addEventListener("pointerdown", handler, true);
-    return () => document.removeEventListener("pointerdown", handler, true);
+    // A tap on the bubble itself closes it on release, so the tap never falls
+    // through to the control underneath; a tap elsewhere closes it at once.
+    const onBubble = (e: Event) => !!bubbleRef.current && bubbleRef.current.contains(e.target as Node);
+    const down = (e: Event) => {
+      if (!onBubble(e)) dismissRef.current();
+    };
+    const click = (e: Event) => {
+      if (onBubble(e)) dismissRef.current();
+    };
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("click", click, true);
+    return () => {
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("click", click, true);
+    };
   }, [visible]);
 
   if (!ready) return null;

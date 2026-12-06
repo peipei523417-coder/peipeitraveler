@@ -20,5 +20,5 @@
 # Tutorial polish (Dec 6)
 
 - [x] Pale blue bubbles, new move-date wording, icon tip opens the real eight-icon menu right after an item is added (verified at 320/360/390/430px with a temporary test account).
-- [ ] Admin-only tutorial test mode — waiting for the user to approve the proposed approach and name the tester account.
+- [x] Admin-only tutorial test mode (tester list in backend; verified ordinary account has no entry, tester replays record nothing).
 - [ ] Two-account shared-project independence check and real-device check — need a second account / native builds.
