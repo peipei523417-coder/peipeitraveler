@@ -14,4 +14,5 @@
 - [x] Four one-time tutorial bubbles (icons after first saved item — confirmed by user; move date; drag untimed; overview).
 - [x] Lobby reminder: "匯出 PDF" link to the existing export entry.
 - [x] Version bump iOS 6.1.82 (124) / Android 1.3.38 (165), incl. Codemagic upload gate.
-- [ ] Verify in browser at phone sizes and run tests.
+- [x] Verified in browser at 320px with a test account; vitest + version/publishing tests pass.
+- [ ] Real-device iOS/Android check and native builds — blocked: needs the user to run Codemagic / GitHub Actions.
