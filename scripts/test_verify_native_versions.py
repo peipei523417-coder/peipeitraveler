@@ -16,7 +16,7 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(versions.source_versions()["ios"], {"version": "6.1.83", "build": "125"})
 
     def test_expected_android_source(self):
-        self.assertEqual(versions.source_versions()["android"], {"version": "1.3.39", "build": "166"})
+        self.assertEqual(versions.source_versions()["android"], {"version": "1.3.40", "build": "167"})
 
     def test_packaged_mismatch_blocks_upload(self):
         with self.assertRaises(ValueError):
