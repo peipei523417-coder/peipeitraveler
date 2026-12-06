@@ -16,3 +16,9 @@
 - [x] Version bump iOS 6.1.82 (124) / Android 1.3.38 (165), incl. Codemagic upload gate.
 - [x] Verified in browser at 320px with a test account; vitest + version/publishing tests pass.
 - [ ] Real-device iOS/Android check and native builds — blocked: needs the user to run Codemagic / GitHub Actions.
+
+# Tutorial polish (Dec 6)
+
+- [x] Pale blue bubbles, new move-date wording, icon tip opens the real eight-icon menu right after an item is added (verified at 320/360/390/430px with a temporary test account).
+- [ ] Admin-only tutorial test mode — waiting for the user to approve the proposed approach and name the tester account.
+- [ ] Two-account shared-project independence check and real-device check — need a second account / native builds.

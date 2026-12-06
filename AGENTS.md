@@ -11,3 +11,4 @@
 - Password-guest drag on SharePage goes only through the `reorder-day` action of `verify-edit-password` (plan logic in its `reorder.ts`, mirroring itinerary-order); the RPC `apply_hybrid_day_order` is unusable there because `can_modify_project` needs auth.uid().
 - One-time tutorials: selection rules live only in `src/lib/tutorials.ts`, seen-state is per account in `user_tutorial_seen` (missing row = unseen, never stored on projects) — keeps shared members independent and old accounts eligible without backfill.
 - Images the native app must show offline are bundled from `src/assets` (not CDN asset pointers) — the Capacitor container cannot resolve `/__l5e/` URLs.
+- A tutorial that needs a control's own menu open asks `CoachMark` for it (`companionSelector` + `onAnchorReady`) and reuses the real menu; never copy the menu into the bubble — keeps the tutorial and the feature visually identical.

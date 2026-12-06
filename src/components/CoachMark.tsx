@@ -119,7 +119,7 @@ export function CoachMark({ anchorSelector, text, companionSelector, onAnchorRea
           const minLeft = EDGE + safe.left;
           const maxLeft = Math.max(minLeft, vw - EDGE - safe.right - w);
           const left = Math.min(Math.max(cx - w / 2, minLeft), maxLeft);
-          const arrowLeft = Math.min(Math.max(cx - left, 16), w - 16);
+          const arrowLeft = Math.min(Math.max(cx - left, 16), w - 16) - bubble.clientLeft;
           next = { top, left, arrowLeft, below, stem };
         }
       }

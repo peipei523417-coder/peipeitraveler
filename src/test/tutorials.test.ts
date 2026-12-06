@@ -52,7 +52,8 @@ describe("one-time tutorials", () => {
   it("zh-TW tutorial copy is exactly the approved wording", () => {
     const tr = translations["zh-TW"].translation as Record<string, string>;
     expect(tr.tutorialIcons).toBe("行程一目了然！\n標記美食、住宿、可愛圖示");
-    expect(tr.tutorialMoveDate).toBe("想要這筆行程改日期，可以按這邊整個移動喔");
+    // One line break is allowed for small phones; the words are the approved ones.
+    expect(tr.tutorialMoveDate.replace("\n", "")).toBe("想要這筆行程改日期，可以按這邊整個移動喔");
     expect(tr.tutorialDragUntimed).toBe("沒有設定時間的行程，可以長按拖曳，自由調整排列");
     expect(tr.tutorialOverview).toBe("「總覽」能一次查看全部安排，不用逐日切換喔！");
   });
