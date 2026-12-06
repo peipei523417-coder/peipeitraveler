@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pickTutorial, type TutorialContext } from "@/lib/tutorials";
+import { pickTutorial, resolveTutorial, type TutorialContext } from "@/lib/tutorials";
 import { translations } from "@/i18n/translations";
 
 const base: TutorialContext = {
@@ -67,5 +67,13 @@ describe("one-time tutorials", () => {
       const tr = (v as { translation: Record<string, string> }).translation;
       expect(tr.retentionReminderLine2, lang).toContain(tr.retentionReminderLinkText);
     }
+  });
+  it("test mode replays a tutorial for testers only and never records it", () => {
+    expect(resolveTutorial(null, "icons", true)).toEqual({ key: "icons", record: false });
+    expect(resolveTutorial("overview", "icons", true)).toEqual({ key: "icons", record: false });
+    // Not a tester: a preview request is ignored, the normal one-time flow applies.
+    expect(resolveTutorial(null, "icons", false)).toBeNull();
+    expect(resolveTutorial("overview", "icons", false)).toEqual({ key: "overview", record: true });
+    expect(resolveTutorial("overview", null, true)).toEqual({ key: "overview", record: true });
   });
 });

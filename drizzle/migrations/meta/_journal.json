@@ -29,6 +29,13 @@
       "when": 1796538075709,
       "tag": "0003_create_user_tutorial_seen",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796540636042,
+      "tag": "0004_tutorial_tester_role",
+      "breakpoints": true
     }
   ]
 }

@@ -458,6 +458,28 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_tutorial_seen: {
         Row: {
           id: string
@@ -640,6 +662,7 @@ export type Database = {
       }
     }
     Enums: {
+      app_role: "tutorial_tester"
       collaborator_role: "owner" | "editor" | "viewer"
     }
     CompositeTypes: {
@@ -768,6 +791,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["tutorial_tester"],
       collaborator_role: ["owner", "editor", "viewer"],
     },
   },
