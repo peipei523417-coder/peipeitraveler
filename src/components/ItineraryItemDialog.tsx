@@ -436,7 +436,12 @@ export function ItineraryItemDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-md rounded-2xl max-h-[92dvh] sm:max-h-[90vh] overflow-hidden overflow-x-hidden flex flex-col p-0 gap-0 touch-manipulation w-[calc(100vw-1rem)] max-w-md">
+        <DialogContent
+          // Tapping a tutorial bubble must not count as "tapped outside the form".
+          onInteractOutside={(e) => {
+            if ((e.target as Element | null)?.closest?.("[data-coach-mark]")) e.preventDefault();
+          }}
+          className="sm:max-w-md rounded-2xl max-h-[92dvh] sm:max-h-[90vh] overflow-hidden overflow-x-hidden flex flex-col p-0 gap-0 touch-manipulation w-[calc(100vw-1rem)] max-w-md">
           <DialogHeader className="shrink-0 px-5 pt-3 pb-2 sm:px-6 sm:pt-6 sm:pb-3 border-b border-border bg-background">
             <div className="flex items-center gap-3 pr-8">
               <DialogTitle className="text-lg sm:text-xl">
@@ -445,6 +450,7 @@ export function ItineraryItemDialog({
               {canMoveDate && (
                 <button
                   type="button"
+                  data-coach="move-date"
                   onClick={() => setMoveSheetOpen(true)}
                   className="text-sm font-normal text-foreground/70 hover:text-foreground py-2 px-1 -my-2 touch-manipulation"
                 >

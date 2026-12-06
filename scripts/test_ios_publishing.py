@@ -42,7 +42,7 @@ class IosPublishingTests(unittest.TestCase):
             return result.returncode, len(published)
 
     def test_expected_ipa_is_exposed_for_upload(self):
-        self.assertEqual(self.run_gate("6.1.81", "123"), (0, 1))
+        self.assertEqual(self.run_gate("6.1.82", "124"), (0, 1))
 
     def test_old_ipa_blocks_upload(self):
         code, artifacts = self.run_gate("6.1.80", "122")

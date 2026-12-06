@@ -73,6 +73,19 @@ CREATE TABLE public.user_profiles (
 );
 ```
 
+### 1.3b `user_tutorial_seen` — 一次性功能教學已讀紀錄
+
+```sql
+CREATE TABLE public.user_tutorial_seen (
+  id           UUID        NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id      UUID        NOT NULL,            -- auth.users.id (no FK)
+  tutorial_key TEXT        NOT NULL,            -- icons | move_date | drag_untimed | overview
+  seen_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (user_id, tutorial_key)
+);
+-- No row = not seen yet. RLS: owner SELECT / INSERT only (authenticated); no UPDATE / DELETE.
+```
+
 ### 1.4 `project_collaborators` — 專案協作者
 
 ```sql

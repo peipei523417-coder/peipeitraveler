@@ -142,6 +142,8 @@ function ItemRow({
 
       {/* Card — drag handle for no-time items */}
       <Card
+        data-row-card={item.id}
+        data-untimed={!hasTime && !readOnly ? "true" : undefined}
         className={cn(
           "flex-1 samoyed-card group overflow-hidden transition-shadow",
           getHighlightClass(item.highlightColor),

@@ -458,6 +458,28 @@ export type Database = {
         }
         Relationships: []
       }
+      user_tutorial_seen: {
+        Row: {
+          id: string
+          seen_at: string
+          tutorial_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          seen_at?: string
+          tutorial_key: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          seen_at?: string
+          tutorial_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       public_itinerary_items: {

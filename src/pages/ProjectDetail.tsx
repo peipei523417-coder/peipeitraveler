@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { TravelProject, ItineraryItem, TimelineIconType } from "@/types/travel";
 import {
@@ -28,6 +28,7 @@ import { useSignedImageUrl } from "@/hooks/useSignedImageUrl";
 import { supabase } from "@/integrations/supabase/client";
 import { ExpiryWarningDialog } from "@/components/ExpiryWarningDialog";
 import { TripOverviewDialog } from "@/components/TripOverviewDialog";
+import { ProjectTutorials } from "@/components/ProjectTutorials";
 import { isHybridDay, placementRank, appendRank, dragRank } from "@/lib/itinerary-order";
 import { PdfCaptureRoot } from "@/components/PdfCaptureRoot";
 import { useAuth } from "@/contexts/AuthContext";
@@ -76,6 +77,17 @@ function ProjectDetailInner() {
   const [daysRemaining, setDaysRemaining] = useState(0);
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
+  // Lobby "export PDF" link lands here and opens the existing overview,
+  // which holds the existing PDF export button. Handled once per visit.
+  const location = useLocation();
+  const openOverviewHandledRef = useRef(false);
+  useEffect(() => {
+    if (!project || openOverviewHandledRef.current) return;
+    if (!(location.state as { openOverview?: boolean } | null)?.openOverview) return;
+    openOverviewHandledRef.current = true;
+    setOverviewOpen(true);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [project, location.state, location.pathname, navigate]);
   // When set, mounts the offscreen PdfCaptureRoot which renders the DOM
   // offscreen and resolves with the root element. The PDF exporter then
   // captures one node at a time and embeds it sequentially.
@@ -1001,6 +1013,7 @@ function ProjectDetailInner() {
               <Button
                 variant="outline"
                 size="sm"
+                data-coach="overview"
                 onClick={() => setOverviewOpen(prev => !prev)}
                 className="rounded-xl gap-1.5 text-xs flex-shrink-0"
               >
@@ -1072,6 +1085,16 @@ function ProjectDetailInner() {
             : (targetDay) => handleMoveItemToDay(editingItem, targetDay)
         }
 
+      />
+
+      {/* One-time feature tutorials (per signed-in account) */}
+      <ProjectTutorials
+        userId={user?.id}
+        isViewer={isViewer}
+        moveDateVisible={!!editingItem && !isViewer && itinerary.length > 1}
+        busy={dialogOpen || !!editingItem || overviewOpen || expiryWarningOpen || exportingPdf || loading}
+        currentDayItems={currentDay?.items || []}
+        days={itinerary}
       />
 
       {/* Expiry Warning */}

@@ -8,3 +8,10 @@
 - [x] Test Codemagic publishing configuration and verify mismatched IPAs never enter the publishing directory (six fixture/configuration tests passed).
 - [x] Run six verifier tests and validate workflow YAML/shell syntax.
 - [ ] Verify real IPA/AAB and store-upload versions — blocked: no artifacts or authenticated CI access in this sandbox; user must run existing CI and provide artifacts. No native builds, store upload, deployment or publishing performed.
+# Feature tutorials & PDF link (6.1.82 / 124, 1.3.38 / 165)
+
+- [x] Per-account tutorial records table (`user_tutorial_seen`).
+- [x] Four one-time tutorial bubbles (icons after first saved item — confirmed by user; move date; drag untimed; overview).
+- [x] Lobby reminder: "匯出 PDF" link to the existing export entry.
+- [x] Version bump iOS 6.1.82 (124) / Android 1.3.38 (165), incl. Codemagic upload gate.
+- [ ] Verify in browser at phone sizes and run tests.

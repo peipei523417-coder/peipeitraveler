@@ -20,6 +20,7 @@ import { AuthButton } from "@/components/AuthButton";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { ProjectActionSheet } from "@/components/ProjectActionSheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Info, Plane, Plus, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -74,6 +75,7 @@ export default function Index() {
   
   // Long-press state for mobile
   const [actionSheetProject, setActionSheetProject] = useState<TravelProject | null>(null);
+  const [pdfPickerOpen, setPdfPickerOpen] = useState(false);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressTriggeredRef = useRef(false);
   // Guard against rapid double-tap navigating twice
@@ -437,6 +439,17 @@ export default function Index() {
     setShareProject(project);
   };
 
+  // "Export PDF" link in the lobby reminder: goes to the existing export
+  // entry (trip overview) of the chosen personal project.
+  const openProjectPdfExport = (project: TravelProject) => {
+    setPdfPickerOpen(false);
+    navigate(`/project/${project.id}`, { state: { openOverview: true } });
+  };
+  const handlePdfLinkClick = () => {
+    if (projects.length === 1) openProjectPdfExport(projects[0]);
+    else if (projects.length > 1) setPdfPickerOpen(true);
+  };
+
   const handleProjectClick = (project: TravelProject) => {
     if (import.meta.env.DEV) console.log("[Index] click projectId", { projectId: project?.id, joined: !!project?.isJoined });
     // If long-press already opened the action sheet, swallow the click but RESET the flag
@@ -637,7 +650,30 @@ export default function Index() {
                           <Info className="w-4 h-4 shrink-0 text-sky-400" />
                           <div className="flex min-w-0 flex-col gap-0.5 text-xs leading-relaxed text-slate-600">
                             <span className="whitespace-nowrap">{t("retentionReminderLine1")}</span>
-                            <span className="whitespace-nowrap">{t("retentionReminderLine2")}</span>
+                            <span className="whitespace-nowrap">
+                              {(() => {
+                                const line = t("retentionReminderLine2");
+                                const link = t("retentionReminderLinkText");
+                                const at = line.indexOf(link);
+                                const linkButton = (label: string) => (
+                                  <button
+                                    type="button"
+                                    onClick={handlePdfLinkClick}
+                                    className="-my-2 py-2 font-bold text-primary underline underline-offset-2 touch-manipulation"
+                                  >
+                                    {label}
+                                  </button>
+                                );
+                                if (at < 0) return linkButton(line);
+                                return (
+                                  <>
+                                    {line.slice(0, at)}
+                                    {linkButton(link)}
+                                    {line.slice(at + link.length)}
+                                  </>
+                                );
+                              })()}
+                            </span>
                           </div>
                         </div>
                       )}
@@ -706,6 +742,30 @@ export default function Index() {
           </>
         )}
       </main>
+
+      {/* Project chooser for the lobby "export PDF" link (several personal projects) */}
+      <Sheet open={pdfPickerOpen} onOpenChange={setPdfPickerOpen}>
+        <SheetContent side="bottom" className="rounded-t-2xl max-h-[70dvh] overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle className="text-center">{t("pdfChooseProject")}</SheetTitle>
+          </SheetHeader>
+          <div className="flex flex-col gap-2 py-4">
+            {projects.map((p) => (
+              <Button
+                key={p.id}
+                variant="outline"
+                className="w-full justify-start h-12 rounded-xl"
+                onClick={() => openProjectPdfExport(p)}
+              >
+                <span className="truncate">{p.name}</span>
+              </Button>
+            ))}
+            <Button variant="ghost" className="w-full justify-center h-12 rounded-xl mt-1" onClick={() => setPdfPickerOpen(false)}>
+              {t("cancel")}
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* Long-press Action Sheet (mobile) */}
       <ProjectActionSheet
