@@ -15,6 +15,10 @@
 
     --card: 210 40% 98%;
     --card-foreground: 222 47% 11%;
+    /* Tutorial bubbles: pale blue-white (#EDF6FF), same in light and dark */
+    --coach: 210 100% 96.5%;
+    --coach-foreground: 215 45% 20%;
+    --coach-border: 207 85% 80%;
 
     --popover: 214 31% 91%;
     --popover-foreground: 222 47% 11%;

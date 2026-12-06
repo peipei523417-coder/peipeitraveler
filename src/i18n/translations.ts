@@ -178,7 +178,7 @@ export const translations = {
       retentionReminderLinkText: "匯出 PDF",
       pdfChooseProject: "選擇要匯出的行程",
       tutorialIcons: "行程一目了然！\n標記美食、住宿、可愛圖示",
-      tutorialMoveDate: "編輯行程, 整天行程可以一起移動！",
+      tutorialMoveDate: "想要這筆行程改日期，可以按這邊整個移動喔",
       tutorialDragUntimed: "沒有設定時間的行程，可以長按拖曳，自由調整排列",
       tutorialOverview: "「總覽」能一次查看全部安排，不用逐日切換喔！",
       sharedProject: "共享",

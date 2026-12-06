@@ -3,15 +3,9 @@ import { useTranslation } from "react-i18next";
 import { CoachMark } from "@/components/CoachMark";
 import { useTutorials } from "@/hooks/useTutorials";
 import { pickTutorial, type TutorialContext, type TutorialKey } from "@/lib/tutorials";
-import iconsGuide from "@/assets/timeline-icons/icons-guide.png";
 
-/** Real controls each tutorial points at. */
-const ANCHORS: Record<TutorialKey, string> = {
-  icons: "[data-row-icon] button",
-  move_date: '[data-coach="move-date"]',
-  drag_untimed: '[data-row-card][data-untimed="true"]',
-  overview: '[data-coach="overview"]',
-};
+/** The app's real eight-icon menu (rendered by TimelineIconPicker). */
+const ICON_MENU = "#timeline-icon-picker-menu";
 
 const TEXT_KEYS: Record<TutorialKey, string> = {
   icons: "tutorialIcons",
@@ -20,16 +14,32 @@ const TEXT_KEYS: Record<TutorialKey, string> = {
   overview: "tutorialOverview",
 };
 
-interface ProjectTutorialsProps extends Omit<TutorialContext, "seen"> {
+interface ProjectTutorialsProps extends Omit<TutorialContext, "seen" | "newItemOnScreen"> {
   /** Signed-in account; tutorials are recorded for this account only. */
   userId: string | null | undefined;
+  /** Item the user just added and that is on screen, if any. */
+  iconsItemId: string | null;
+}
+
+/** Real control each tutorial points at. */
+function anchorFor(key: TutorialKey, iconsItemId: string | null): string {
+  switch (key) {
+    case "icons":
+      return iconsItemId ? `[data-row-icon="${CSS.escape(iconsItemId)}"] button` : "[data-row-icon] button";
+    case "move_date":
+      return '[data-coach="move-date"]';
+    case "drag_untimed":
+      return '[data-row-card][data-untimed="true"]';
+    case "overview":
+      return '[data-coach="overview"]';
+  }
 }
 
 /** Shows at most one one-time tutorial bubble on the itinerary page. */
-export function ProjectTutorials({ userId, ...ctx }: ProjectTutorialsProps) {
+export function ProjectTutorials({ userId, iconsItemId, ...ctx }: ProjectTutorialsProps) {
   const { t } = useTranslation();
   const { seen, markSeen } = useTutorials(userId);
-  const wanted = seen ? pickTutorial({ ...ctx, seen }) : null;
+  const wanted = seen ? pickTutorial({ ...ctx, newItemOnScreen: !!iconsItemId, seen }) : null;
 
   // Keep the bubble that is on screen until it is dismissed or its conditions end.
   const [active, setActive] = useState<TutorialKey | null>(null);
@@ -39,12 +49,23 @@ export function ProjectTutorials({ userId, ...ctx }: ProjectTutorialsProps) {
 
   if (!active || active !== wanted) return null;
 
+  const anchor = anchorFor(active, iconsItemId);
+  const isIcons = active === "icons";
+
   return (
     <CoachMark
       key={active}
-      anchorSelector={ANCHORS[active]}
+      anchorSelector={anchor}
       text={t(TEXT_KEYS[active])}
-      imageSrc={active === "icons" ? iconsGuide : undefined}
+      // The icon tip opens the item's own icon menu and stays clear of it.
+      companionSelector={isIcons ? ICON_MENU : undefined}
+      onAnchorReady={
+        isIcons
+          ? () => {
+              if (!document.querySelector(ICON_MENU)) document.querySelector<HTMLElement>(anchor)?.click();
+            }
+          : undefined
+      }
       onDismiss={() => markSeen(active)}
     />
   );

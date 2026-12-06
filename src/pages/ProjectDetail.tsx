@@ -72,6 +72,8 @@ function ProjectDetailInner() {
   const [activeDay, setActiveDay] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ItineraryItem | null>(null);
+  // Item this user just added in this visit — the icon tutorial points at it.
+  const [justAddedItemId, setJustAddedItemId] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [expiryWarningOpen, setExpiryWarningOpen] = useState(false);
   const [daysRemaining, setDaysRemaining] = useState(0);
@@ -599,6 +601,7 @@ function ProjectDetailInner() {
         return next;
       });
       endMutation([tempId]);
+      setJustAddedItemId(inserted.id);
       // Server re-spaced the day's ranks — pull the new ranks once.
       if (needsRespaceReload) void loadProjectRef.current?.(false);
     }
@@ -1094,6 +1097,9 @@ function ProjectDetailInner() {
         moveDateVisible={!!editingItem && !isViewer && itinerary.length > 1}
         busy={dialogOpen || !!editingItem || overviewOpen || expiryWarningOpen || exportingPdf || loading}
         currentDayItems={currentDay?.items || []}
+        iconsItemId={
+          justAddedItemId && (currentDay?.items || []).some((i) => i.id === justAddedItemId) ? justAddedItemId : null
+        }
         days={itinerary}
       />
 

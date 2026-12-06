@@ -7,6 +7,7 @@ const base: TutorialContext = {
   isViewer: false,
   moveDateVisible: false,
   busy: false,
+  newItemOnScreen: false,
   currentDayItems: [],
   days: [],
 };
@@ -15,9 +16,11 @@ const untimed = { startTime: "" };
 const dayWith = { items: [timed] };
 
 describe("one-time tutorials", () => {
-  it("icon tip appears once the user has a first itinerary item", () => {
+  it("icon tip appears only right after the user adds an itinerary item", () => {
     expect(pickTutorial(base)).toBeNull();
-    expect(pickTutorial({ ...base, currentDayItems: [timed] })).toBe("icons");
+    expect(pickTutorial({ ...base, currentDayItems: [timed] })).toBeNull();
+    expect(pickTutorial({ ...base, currentDayItems: [timed], newItemOnScreen: true })).toBe("icons");
+    expect(pickTutorial({ ...base, seen: new Set(["icons"]), currentDayItems: [timed], newItemOnScreen: true })).toBeNull();
   });
   it("move-date tip appears when the edit form shows the move-date button", () => {
     expect(pickTutorial({ ...base, moveDateVisible: true })).toBe("move_date");
@@ -49,7 +52,7 @@ describe("one-time tutorials", () => {
   it("zh-TW tutorial copy is exactly the approved wording", () => {
     const tr = translations["zh-TW"].translation as Record<string, string>;
     expect(tr.tutorialIcons).toBe("行程一目了然！\n標記美食、住宿、可愛圖示");
-    expect(tr.tutorialMoveDate).toBe("編輯行程, 整天行程可以一起移動！");
+    expect(tr.tutorialMoveDate).toBe("想要這筆行程改日期，可以按這邊整個移動喔");
     expect(tr.tutorialDragUntimed).toBe("沒有設定時間的行程，可以長按拖曳，自由調整排列");
     expect(tr.tutorialOverview).toBe("「總覽」能一次查看全部安排，不用逐日切換喔！");
   });

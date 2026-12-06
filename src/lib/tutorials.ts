@@ -18,6 +18,8 @@ export interface TutorialContext {
   moveDateVisible: boolean;
   /** Any dialog, sheet, export or drag is in progress on the itinerary page. */
   busy: boolean;
+  /** An item this user just added is on the timeline of the day on screen. */
+  newItemOnScreen: boolean;
   /** Items of the day currently on screen. */
   currentDayItems: readonly TutorialItem[];
   /** All days of the project. */
@@ -34,7 +36,7 @@ export function pickTutorial(ctx: TutorialContext): TutorialKey | null {
   if (ctx.busy) return null;
 
   if (!ctx.isViewer) {
-    if (unseen("icons") && ctx.currentDayItems.length >= 1) return "icons";
+    if (unseen("icons") && ctx.newItemOnScreen) return "icons";
     const untimed = ctx.currentDayItems.filter((i) => !i.startTime).length;
     if (unseen("drag_untimed") && untimed >= 2) return "drag_untimed";
   }
