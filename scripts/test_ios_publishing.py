@@ -50,7 +50,7 @@ class IosPublishingTests(unittest.TestCase):
         self.assertEqual(artifacts, 0)
 
     def test_unapproved_newer_ipa_blocks_upload(self):
-        code, artifacts = self.run_gate("6.1.82", "124")
+        code, artifacts = self.run_gate("6.1.83", "125")
         self.assertNotEqual(code, 0)
         self.assertEqual(artifacts, 0)
 
