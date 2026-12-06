@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pickTutorial, resolveTutorial, type TutorialContext } from "@/lib/tutorials";
+import { pickTutorial, type TutorialContext } from "@/lib/tutorials";
 import { translations } from "@/i18n/translations";
 
 const base: TutorialContext = {
@@ -54,8 +54,8 @@ describe("one-time tutorials", () => {
     expect(tr.tutorialIcons).toBe("行程一目了然！\n標記美食、住宿、可愛圖示");
     // One line break is allowed for small phones; the words are the approved ones.
     expect(tr.tutorialMoveDate.replace("\n", "")).toBe("想要這筆行程改日期，可以按這邊整個移動喔");
-    expect(tr.tutorialDragUntimed).toBe("沒有設定時間的行程，可以長按拖曳，自由調整排列");
-    expect(tr.tutorialOverview).toBe("「總覽」能一次查看全部安排，不用逐日切換喔！");
+    expect(tr.tutorialDragUntimed).toBe("沒有設定時間\n可以長按拖曳，彈性調整行程");
+    expect(tr.tutorialOverview).toBe("「總覽」能一次查看全部安排\n不用逐日切換喔~");
   });
   it("the lobby reminder keeps its wording and its PDF link text in every language", () => {
     const zh = translations["zh-TW"].translation as Record<string, string>;
@@ -67,13 +67,5 @@ describe("one-time tutorials", () => {
       const tr = (v as { translation: Record<string, string> }).translation;
       expect(tr.retentionReminderLine2, lang).toContain(tr.retentionReminderLinkText);
     }
-  });
-  it("test mode replays a tutorial for testers only and never records it", () => {
-    expect(resolveTutorial(null, "icons", true)).toEqual({ key: "icons", record: false });
-    expect(resolveTutorial("overview", "icons", true)).toEqual({ key: "icons", record: false });
-    // Not a tester: a preview request is ignored, the normal one-time flow applies.
-    expect(resolveTutorial(null, "icons", false)).toBeNull();
-    expect(resolveTutorial("overview", "icons", false)).toEqual({ key: "overview", record: true });
-    expect(resolveTutorial("overview", null, true)).toEqual({ key: "overview", record: true });
   });
 });

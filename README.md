@@ -87,7 +87,7 @@ CREATE TABLE public.user_tutorial_seen (
 ```
 
 
-### 1.3c `user_roles` — 測試人員名單（教學測試模式）
+### 1.3c `user_roles` — 保留的角色表（目前未使用）
 
 ```sql
 CREATE TYPE public.app_role AS ENUM ('tutorial_tester');
@@ -101,7 +101,7 @@ CREATE TABLE public.user_roles (
 ```
 
 - RLS：登入者只能 SELECT 自己的列；App 端無 INSERT / UPDATE / DELETE（僅後端管理）。
-- `tutorial_tester` 帳號在行程頁可重播教學提示，重播不寫入 `user_tutorial_seen`。
+- 教學測試模式已於 6.1.83／1.3.39 移除：App 不再讀取此表，表內無任何列。
 
 ### 1.4 `project_collaborators` — 專案協作者
 

@@ -46,16 +46,3 @@ export function pickTutorial(ctx: TutorialContext): TutorialKey | null {
 
   return null;
 }
-
-/**
- * What the tutorial layer shows right now. A tester's preview replays a
- * tutorial with the very same bubble but is never recorded as seen.
- */
-export function resolveTutorial(
-  wanted: TutorialKey | null,
-  preview: TutorialKey | null,
-  isTester: boolean,
-): { key: TutorialKey; record: boolean } | null {
-  if (isTester && preview) return { key: preview, record: false };
-  return wanted ? { key: wanted, record: true } : null;
-}

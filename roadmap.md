@@ -23,6 +23,10 @@
 - [x] Admin-only tutorial test mode (tester list in backend; verified ordinary account has no entry, tester replays record nothing).
 - [ ] Two-account shared-project independence check and real-device check — need a second account / native builds.
 
-# Next version (after 6.1.82 / 124, 1.3.38 / 165)
+# Final release pass (6.1.83 / 125, 1.3.39 / 166)
 
-- [ ] In-project share entry (share-2 icon right of 總覽, reuse the lobby's existing share dialog and permissions; spec: user upload "請在目前 PeiTravel 專案內新增分享入口") — deferred by the user to the next version; bump both platforms by one when built.
+- [x] New drag / overview bubble wording with the requested line breaks.
+- [x] In-project share icon right of 總覽 (lobby ShareDialog, owners only); pin removed from 總覽.
+- [x] Tutorial test mode removed (code and tester list); four one-time tutorials kept.
+- [x] Versions bumped on both platforms incl. Codemagic upload gate.
+- [ ] Real IPA/AAB versions, cross-platform share links and real-device layout — need the user's Codemagic / GitHub Actions builds and devices.

@@ -17,7 +17,7 @@ import {
 } from "@/lib/supabase-storage";
 import { useProjectCache } from "@/contexts/ProjectCacheContext";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Check, MapPin } from "lucide-react";
+import { ArrowLeft, Check, MapPin, Share2 } from "lucide-react";
 import { formatShortDate } from "@/i18n/date-utils";
 import { DayTabs } from "@/components/DayTabs";
 import { ItineraryList, calculateDayTotal } from "@/components/ItineraryList";
@@ -28,6 +28,7 @@ import { useSignedImageUrl } from "@/hooks/useSignedImageUrl";
 import { supabase } from "@/integrations/supabase/client";
 import { ExpiryWarningDialog } from "@/components/ExpiryWarningDialog";
 import { TripOverviewDialog } from "@/components/TripOverviewDialog";
+import { ShareDialog } from "@/components/ShareDialog";
 import { ProjectTutorials } from "@/components/ProjectTutorials";
 import { isHybridDay, placementRank, appendRank, dragRank } from "@/lib/itinerary-order";
 import { PdfCaptureRoot } from "@/components/PdfCaptureRoot";
@@ -78,6 +79,8 @@ function ProjectDetailInner() {
   const [expiryWarningOpen, setExpiryWarningOpen] = useState(false);
   const [daysRemaining, setDaysRemaining] = useState(0);
   const [overviewOpen, setOverviewOpen] = useState(false);
+  // Same share dialog as the lobby; only the entry point is new.
+  const [shareOpen, setShareOpen] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   // Lobby "export PDF" link lands here and opens the existing overview,
   // which holds the existing PDF export button. Handled once per visit.
@@ -953,7 +956,7 @@ function ProjectDetailInner() {
       <header className="sticky top-0 z-50 bg-background border-b border-border/50 shadow-sm before:content-[''] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-[200px] before:bg-background">
         <div className="container max-w-4xl py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
               <Button
                 variant="ghost"
                 size="icon"
@@ -967,12 +970,12 @@ function ProjectDetailInner() {
                   });
                   navigate("/");
                 }}
-                className="rounded-xl"
+                className="rounded-xl flex-shrink-0"
               >
                 <ArrowLeft className="w-5 h-5" />
               </Button>
               
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
                 {signedCoverImage ? (
                   <img 
                     src={signedCoverImage} 
@@ -984,7 +987,7 @@ function ProjectDetailInner() {
                     <MapPin className="w-4 h-4 text-muted-foreground" />
                   </div>
                 )}
-                <div className="flex flex-col text-left">
+                <div className="flex flex-col text-left min-w-0">
                   <h1 className="text-lg font-bold text-foreground line-clamp-1" style={{ wordBreak: 'break-all' }}>
                     {project.name}
                   </h1>
@@ -1022,6 +1025,20 @@ function ProjectDetailInner() {
               >
                 {t("tripOverview")}
               </Button>
+
+              {/* Share: same rule as the lobby — owners only, never joined members. */}
+              {!project.isJoined && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t("share")}
+                  data-testid="project-share"
+                  onClick={() => setShareOpen(true)}
+                  className="rounded-xl h-9 w-9 flex-shrink-0"
+                >
+                  <Share2 className="w-5 h-5" />
+                </Button>
+              )}
             </div>
             
             {saved && (
@@ -1095,7 +1112,7 @@ function ProjectDetailInner() {
         userId={user?.id}
         isViewer={isViewer}
         moveDateVisible={!!editingItem && !isViewer && itinerary.length > 1}
-        busy={dialogOpen || !!editingItem || overviewOpen || expiryWarningOpen || exportingPdf || loading}
+        busy={dialogOpen || !!editingItem || overviewOpen || shareOpen || expiryWarningOpen || exportingPdf || loading}
         currentDayItems={currentDay?.items || []}
         iconsItemId={
           justAddedItemId && (currentDay?.items || []).some((i) => i.id === justAddedItemId) ? justAddedItemId : null
@@ -1108,6 +1125,16 @@ function ProjectDetailInner() {
         open={expiryWarningOpen}
         onOpenChange={setExpiryWarningOpen}
         daysRemaining={daysRemaining}
+      />
+
+      {/* Share settings — the lobby's own dialog, unchanged */}
+      <ShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        project={project}
+        onProjectUpdate={(updated) =>
+          setProject((prev) => (prev ? { ...prev, isPublic: updated.isPublic } : prev))
+        }
       />
 
       {/* Trip Overview */}

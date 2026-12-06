@@ -12,4 +12,5 @@
 - One-time tutorials: selection rules live only in `src/lib/tutorials.ts`, seen-state is per account in `user_tutorial_seen` (missing row = unseen, never stored on projects) — keeps shared members independent and old accounts eligible without backfill.
 - Images the native app must show offline are bundled from `src/assets` (not CDN asset pointers) — the Capacitor container cannot resolve `/__l5e/` URLs.
 - A tutorial that needs a control's own menu open asks `CoachMark` for it (`companionSelector` + `onAnchorReady`) and reuses the real menu; never copy the menu into the bubble — keeps the tutorial and the feature visually identical.
-- Tutorial test mode is decided only by a backend `user_roles` row (`tutorial_tester`) read for the signed-in account, and `resolveTutorial` makes replays non-recording; never gate it by URL, storage, build flag or a column on profiles — no user can switch it on or pollute seen-records.
+- No tutorial test/preview mode ships in the app (removed before release); tutorials show only through `pickTutorial` and always record — production has no way to replay or skip conditions.
+- The in-project share entry opens the lobby's `ShareDialog` and is shown only when `!project.isJoined` (the lobby's rule); never add a second share flow — one share engine, one permission rule.

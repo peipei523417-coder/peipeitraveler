@@ -185,8 +185,8 @@ workflows:
           spec = importlib.util.spec_from_file_location("versions", "scripts/verify-native-versions.py")
           versions = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(versions)
-          versions.assert_match({"version": "6.1.82", "build": "124"}, versions.ipa_version(Path(sys.argv[1])))
-          print("iOS upload approved: IPA 6.1.82 / Build 124")
+          versions.assert_match({"version": "6.1.83", "build": "125"}, versions.ipa_version(Path(sys.argv[1])))
+          print("iOS upload approved: IPA 6.1.83 / Build 125")
           PY
           mkdir -p "$CM_BUILD_DIR/ipa"
           mv "${ipas[0]}" "$CM_BUILD_DIR/ipa/"
