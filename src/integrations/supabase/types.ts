@@ -29,6 +29,7 @@ export type Database = {
           play_store_url: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           app_store_url?: string
           force_update_enabled?: boolean
@@ -69,6 +70,7 @@ export type Database = {
           use_count: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           collaborator_email: string
           collaborator_name?: string | null
@@ -112,6 +114,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day_number: number
@@ -181,6 +184,7 @@ export type Database = {
           project_id: string
           successful: boolean | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -221,6 +225,7 @@ export type Database = {
           project_id: string
           role: Database["public"]["Enums"]["collaborator_role"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -265,6 +270,7 @@ export type Database = {
           project_id: string
           share_code: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -311,6 +317,7 @@ export type Database = {
           id: string
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           default_role?: Database["public"]["Enums"]["collaborator_role"]
@@ -345,6 +352,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -382,6 +390,7 @@ export type Database = {
           user_id: string | null
           visibility: string
         }
+        ComputedFields: never
         Insert: {
           cover_image_url?: string | null
           created_at?: string
@@ -432,6 +441,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -471,6 +481,7 @@ export type Database = {
           start_time: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "itinerary_items_project_id_fkey"
@@ -506,6 +517,7 @@ export type Database = {
           start_date: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           cover_image_url?: string | null
           created_at?: string | null
@@ -554,7 +566,7 @@ export type Database = {
       }
       can_access_project: { Args: { project_id: string }; Returns: boolean }
       can_modify_project: { Args: { project_id: string }; Returns: boolean }
-      get_auth_user_email: { Args: never; Returns: string }
+      get_auth_user_email: { Args: Record<PropertyKey, never>; Returns: string }
       get_public_project: {
         Args: { p_project_id: string }
         Returns: {
