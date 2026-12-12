@@ -13,14 +13,14 @@ spec.loader.exec_module(versions)
 
 class VersionTests(unittest.TestCase):
     def test_expected_ios_source(self):
-        self.assertEqual(versions.source_versions()["ios"], {"version": "6.1.84", "build": "126"})
+        self.assertEqual(versions.source_versions()["ios"], {"version": "6.1.85", "build": "127"})
 
     def test_expected_android_source(self):
         self.assertEqual(versions.source_versions()["android"], {"version": "1.3.40", "build": "167"})
 
     def test_packaged_mismatch_blocks_upload(self):
         with self.assertRaises(ValueError):
-            versions.assert_match({"version": "6.1.84", "build": "126"}, {"version": "6.1.80", "build": "122"})
+            versions.assert_match({"version": "6.1.85", "build": "127"}, {"version": "6.1.80", "build": "122"})
 
     def test_ipa_binary_plist(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -28,9 +28,9 @@ class VersionTests(unittest.TestCase):
             with zipfile.ZipFile(path, "w") as archive:
                 archive.writestr("Payload/App.app/Info.plist", plistlib.dumps({
                     "CFBundleIdentifier": "com.peipeigo.travel",
-                    "CFBundleShortVersionString": "6.1.84", "CFBundleVersion": "126"
+                    "CFBundleShortVersionString": "6.1.85", "CFBundleVersion": "127"
                 }, fmt=plistlib.FMT_BINARY))
-            self.assertEqual(versions.ipa_version(path), {"version": "6.1.84", "build": "126"})
+            self.assertEqual(versions.ipa_version(path), {"version": "6.1.85", "build": "127"})
 
     def test_aab_manifest(self):
         xml = '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.peitravel.smartplanner" android:versionName="1.3.39" android:versionCode="166"/>'
