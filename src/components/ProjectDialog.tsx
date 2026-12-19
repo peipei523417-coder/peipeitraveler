@@ -30,7 +30,9 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { CalendarIcon, Plane, Upload, X, Lock, Globe, Eye, EyeOff, Image as ImageIcon, Camera, FileImage } from "lucide-react";
-import { format, differenceInDays } from "date-fns";
+import { format } from "date-fns";
+import { countTripDays } from "@/lib/trip-rules";
+import { FREE_DAY_LIMIT } from "@/config/featureFlags";
 import { zhTW } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { DateRange } from "react-day-picker";
@@ -252,6 +254,8 @@ export function ProjectDialog({
 
   const handleSubmit = () => {
     if (!name.trim() || !dateRange?.from || !dateRange?.to) return;
+    // Over the day limit: keep the form open with its inline message.
+    if (countTripDays(dateRange.from, dateRange.to) > FREE_DAY_LIMIT) return;
     
     // Clear draft on successful submit
     clearDraft();
@@ -369,9 +373,10 @@ export function ProjectDialog({
     }
   };
 
-  const days = dateRange?.from && dateRange?.to 
-    ? differenceInDays(dateRange.to, dateRange.from) + 1 
+  const days = dateRange?.from && dateRange?.to
+    ? countTripDays(dateRange.from, dateRange.to)
     : 0;
+  const overDayLimit = days > FREE_DAY_LIMIT;
 
   return (
     <>
@@ -460,7 +465,12 @@ export function ProjectDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium">{t("travelDate")}</Label>
+              <Label className="text-sm font-medium">
+                {t("travelDate")}
+                <span className="ml-1 text-xs font-normal text-muted-foreground">
+                  {t("travelDateMaxHint", { max: FREE_DAY_LIMIT })}
+                </span>
+              </Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
@@ -503,6 +513,11 @@ export function ProjectDialog({
                     locale={zhTW}
                     className="pointer-events-auto"
                   />
+                  {overDayLimit && (
+                    <p role="alert" className="px-3 pb-3 text-sm text-destructive whitespace-pre-line">
+                      {t("tripTooLongError", { max: FREE_DAY_LIMIT })}
+                    </p>
+                  )}
                 </PopoverContent>
               </Popover>
 
@@ -510,6 +525,11 @@ export function ProjectDialog({
                 <p className="text-sm text-muted-foreground flex items-center gap-1.5">
                   <Plane className="w-4 h-4" />
                   {days} {t("dayTrip")}
+                </p>
+              )}
+              {overDayLimit && (
+                <p role="alert" className="text-sm text-destructive whitespace-pre-line">
+                  {t("tripTooLongError", { max: FREE_DAY_LIMIT })}
                 </p>
               )}
             </div>
@@ -618,7 +638,7 @@ export function ProjectDialog({
             </Button>
             <Button
               onClick={handleSubmit}
-              disabled={!name.trim() || !dateRange?.from || !dateRange?.to}
+              disabled={!name.trim() || !dateRange?.from || !dateRange?.to || overDayLimit}
               className="samoyed-button rounded-xl min-h-[44px]"
             >
               {mode === "create" ? t("createProjectBtn") : t("saveChanges")}

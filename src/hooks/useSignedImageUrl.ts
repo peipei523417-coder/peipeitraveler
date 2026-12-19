@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getSignedImageUrl } from '@/lib/supabase-storage';
+import { supabase } from '@/integrations/supabase/client';
+import { resetImageSigningState } from '@/lib/image-signing';
 
 /**
  * Module-level cache for signed URLs.
@@ -11,6 +13,19 @@ interface CacheEntry {
   expiresAt: number; // epoch ms
 }
 const signedUrlCache = new Map<string, CacheEntry>();
+
+// Viewing links belong to the account that requested them: drop them when the
+// signed-in account changes so the next account never reuses them.
+let cacheOwnerId: string | null | undefined;
+supabase.auth.onAuthStateChange((_event, session) => {
+  const ownerId = session?.user?.id ?? null;
+  if (cacheOwnerId !== undefined && cacheOwnerId !== ownerId) {
+    signedUrlCache.clear();
+    resetImageSigningState();
+  }
+  cacheOwnerId = ownerId;
+});
+
 // Refresh slightly before actual expiry to be safe
 const SAFETY_MARGIN_MS = 60 * 1000;
 

@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { LoginDialog } from "@/components/LoginDialog";
 import { ExpiryWarningDialog } from "@/components/ExpiryWarningDialog";
+import { daysUntilDeletion } from "@/lib/trip-rules";
 import { getJoinedProjects, leaveSharedProject } from "@/lib/join-project";
 import {
   ENABLE_PRO_FEATURES,
@@ -188,16 +189,12 @@ export default function Index() {
     if (shownCount >= MAX_SHOWS) return;
     if (lastShown === today) return;
 
-    const now = new Date();
     let soonestDays = Infinity;
 
     for (const p of projects) {
-      // Use local-date arithmetic so users don't get cut off early by UTC offset
-      const endDate = new Date(p.endDate);
-      const deleteDate = new Date(endDate);
-      deleteDate.setDate(deleteDate.getDate() + PROJECT_RETENTION_DAYS);
-      const daysLeft = Math.ceil((deleteDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-      if (daysLeft > 0 && daysLeft <= PROJECT_RETENTION_DAYS && daysLeft < soonestDays) {
+      // Calendar days until the real cleanup run, so "today / tomorrow" is true.
+      const daysLeft = daysUntilDeletion(p.endDate);
+      if (daysLeft !== null && daysLeft >= 0 && daysLeft <= PROJECT_RETENTION_DAYS && daysLeft < soonestDays) {
         soonestDays = daysLeft;
       }
     }
@@ -647,7 +644,7 @@ export default function Index() {
                       {/* One-time retention reminder, fixed directly below the first project card */}
                       {index === 0 && (
                         <div className="col-span-full flex items-center gap-2.5 rounded-xl border border-sky-100 bg-sky-50/70 px-3.5 py-2.5">
-                          <Info className="w-4 h-4 shrink-0 text-sky-400" />
+                          <Info className="w-4 h-4 shrink-0 text-[#F59E0B]" />
                           <div className="flex min-w-0 flex-col gap-0.5 text-xs leading-relaxed text-slate-600">
                             <span className="whitespace-nowrap">{t("retentionReminderLine1")}</span>
                             <span className="whitespace-nowrap">

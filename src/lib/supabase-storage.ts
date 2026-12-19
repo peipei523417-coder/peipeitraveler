@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { shouldSkipDirectSigning, signViaFunction } from "@/lib/image-signing";
 import { sortDayItems, isHybridDay } from "@/lib/itinerary-order";
 import { TravelProject, DayItinerary, ItineraryItem } from "@/types/travel";
 import { differenceInDays, addDays } from "date-fns";
@@ -313,7 +314,11 @@ export async function getSignedImageUrl(imagePath: string, expiresIn: number = 3
     : imagePath;
   
   if (!bucketPath) return undefined;
-  
+
+  // Guests of a public trip are refused the direct request once photo access
+  // is limited to members; the backend function then decides who may view.
+  if (shouldSkipDirectSigning(bucketPath)) return signViaFunction(bucketPath);
+
   const { data, error } = await supabase.storage
     .from('project-images')
     .createSignedUrl(bucketPath, expiresIn);
@@ -322,7 +327,7 @@ export async function getSignedImageUrl(imagePath: string, expiresIn: number = 3
     if (import.meta.env.DEV) {
       console.error('Error creating signed URL:', error);
     }
-    return undefined;
+    return signViaFunction(bucketPath);
   }
   
   return data.signedUrl;

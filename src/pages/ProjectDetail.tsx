@@ -27,6 +27,8 @@ import { toast } from "sonner";
 import { useSignedImageUrl } from "@/hooks/useSignedImageUrl";
 import { supabase } from "@/integrations/supabase/client";
 import { ExpiryWarningDialog } from "@/components/ExpiryWarningDialog";
+import { daysUntilDeletion } from "@/lib/trip-rules";
+import { PROJECT_RETENTION_DAYS } from "@/config/featureFlags";
 import { TripOverviewDialog } from "@/components/TripOverviewDialog";
 import { ShareDialog } from "@/components/ShareDialog";
 import { ProjectTutorials } from "@/components/ProjectTutorials";
@@ -491,14 +493,9 @@ function ProjectDetailInner() {
 
     // Check expiry warning (only on initial load)
     if (isInitialLoad && loaded.endDate) {
-      const endDate = new Date(loaded.endDate);
-      const deleteDate = new Date(endDate);
-      // 7-day retention (free-stable build)
-      deleteDate.setDate(deleteDate.getDate() + 7);
-      const now = new Date();
-      const msRemaining = deleteDate.getTime() - now.getTime();
-      const daysLeft = Math.ceil(msRemaining / (1000 * 60 * 60 * 24));
-      if (daysLeft <= 7 && daysLeft > 0) {
+      // Calendar days until the real cleanup run, so "today / tomorrow" is true.
+      const daysLeft = daysUntilDeletion(loaded.endDate);
+      if (daysLeft !== null && daysLeft >= 0 && daysLeft <= PROJECT_RETENTION_DAYS) {
         setDaysRemaining(daysLeft);
         setExpiryWarningOpen(true);
       }
