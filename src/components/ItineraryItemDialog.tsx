@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Clock, Image as ImageIcon, Palette, AlertCircle, MapPin, DollarSign, Users, Camera as CameraIcon, FileImage, Link as LinkIcon, Plus, Minus } from "lucide-react";
+import { Clock, CalendarArrowUp, Image as ImageIcon, Palette, AlertCircle, MapPin, DollarSign, Users, Camera as CameraIcon, FileImage, Link as LinkIcon, Plus, Minus } from "lucide-react";
 
 import { GoogleMapsInput } from "@/components/GoogleMapsInput";
 import { SimpleTimePicker, getNextAvailableTime, isTimeBefore } from "@/components/SimpleTimePicker";
@@ -452,9 +452,10 @@ export function ItineraryItemDialog({
                   type="button"
                   data-coach="move-date"
                   onClick={() => setMoveSheetOpen(true)}
-                  className="text-sm font-normal text-foreground/70 hover:text-foreground py-2 px-1 -my-2 touch-manipulation"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-orange-50 text-orange-700 hover:bg-orange-100 text-sm font-medium py-1.5 px-3 touch-manipulation"
                 >
-                  {t("moveDate")} ›
+                  <CalendarArrowUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {t("moveDate")}
                 </button>
               )}
             </div>
