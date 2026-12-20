@@ -62,6 +62,7 @@ function dbRowToProject(row: any, items: any[] = []): TravelProject {
     updatedAt: new Date(row.updated_at),
     itinerary,
     hybridDays,
+    ownerId: row.user_id ?? undefined,
     isPublic: row.is_public || false,
     // Optional dual-currency settings. Absent on projects created by older
     // app versions — callers fall back to TWD-only.

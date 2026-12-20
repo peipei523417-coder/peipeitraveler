@@ -168,6 +168,7 @@ export async function getJoinedProjects() {
       updatedAt: new Date(row.updated_at),
       itinerary,
       hybridDays,
+      isPublic: row.is_public === true,
       isJoined: true,
       joinedRole: roleByProject.get(row.id) || "viewer",
     };

@@ -1,4 +1,5 @@
 export interface TravelProject {
+  ownerId?: string;
   id: string;
   name: string;
   startDate: Date;

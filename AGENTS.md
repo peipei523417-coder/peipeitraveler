@@ -13,7 +13,7 @@
 - Images the native app must show offline are bundled from `src/assets` (not CDN asset pointers) — the Capacitor container cannot resolve `/__l5e/` URLs.
 - A tutorial that needs a control's own menu open asks `CoachMark` for it (`companionSelector` + `onAnchorReady`) and reuses the real menu; never copy the menu into the bubble — keeps the tutorial and the feature visually identical.
 - No tutorial test/preview mode ships in the app (removed before release); tutorials show only through `pickTutorial` and always record — production has no way to replay or skip conditions.
-- The in-project share entry opens the lobby's `ShareDialog` and is shown only when `!project.isJoined` (the lobby's rule); never add a second share flow — one share engine, one permission rule.
+- Reuse ShareDialog for trip sharing. Only owners manage settings. On the detail page, joined editors of public trips can copy the existing link after a fresh permission check. Keep lobby sharing owner-only.
 
 - Photo viewing links come only from `getSignedImageUrl`; when the direct request is refused it falls back to the `sign-project-images` function via `src/lib/image-signing.ts` (plan and drafts in `docs/security/storage-images/`) — the server decides who may view, and guests can never list a folder.
 - Trip length and the deletion countdown are calendar-day maths in `src/lib/trip-rules.ts`, whose cleanup constants mirror `cleanup-expired-projects` and its schedule — keeps "today/tomorrow" equal to the real deletion.

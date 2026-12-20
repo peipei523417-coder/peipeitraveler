@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Dialog,
@@ -14,12 +14,14 @@ import { Switch } from "@/components/ui/switch";
 import { Copy, Globe, Lock, Check, KeyRound, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { TravelProject } from "@/types/travel";
+import { canCopyPublicTrip, tripShareMode } from "@/lib/project-sharing";
 import { updateProjectSharing } from "@/lib/supabase-storage";
 
 interface ShareDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   project: TravelProject | null;
+  editorUserId?: string;
   onProjectUpdate?: (project: TravelProject) => void;
 }
 
@@ -30,9 +32,14 @@ export function ShareDialog({
   open,
   onOpenChange,
   project,
+  editorUserId,
   onProjectUpdate,
 }: ShareDialogProps) {
   const { t } = useTranslation();
+  const copyOnly = !!project?.isJoined;
+  const [checking, setChecking] = useState(false);
+  const [manualLink, setManualLink] = useState("");
+  const attempt = useRef(0);
   const [isPublic, setIsPublic] = useState(false);
   const [editPassword, setEditPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -40,13 +47,18 @@ export function ShareDialog({
   const [hasExistingPassword, setHasExistingPassword] = useState(false);
 
   useEffect(() => {
-    if (open && project) {
-      loadProjectSettings();
-    }
-  }, [open, project]);
+    if (open && project && !copyOnly) loadProjectSettings();
+  }, [open, project, copyOnly]);
+
+  useEffect(() => {
+    setChecking(false);
+    setManualLink("");
+    setCopied(false);
+    return () => { attempt.current++; };
+  }, [open, project?.id, editorUserId, copyOnly]);
 
   const loadProjectSettings = async () => {
-    if (!project) return;
+    if (!project || copyOnly) return;
 
     const { supabase } = await import("@/integrations/supabase/client");
     const [{ data }, { data: hasPwd }] = await Promise.all([
@@ -71,7 +83,7 @@ export function ShareDialog({
   };
 
   const handleTogglePublic = async (checked: boolean) => {
-    if (!project) return;
+    if (!project || copyOnly) return;
 
     if (checked && editPassword && !validatePassword(editPassword)) {
       toast.error(t("passwordRequired"));
@@ -103,7 +115,7 @@ export function ShareDialog({
   };
 
   const handleSavePassword = async () => {
-    if (!project) return;
+    if (!project || copyOnly) return;
 
     if (!validatePassword(editPassword)) {
       toast.error(t("passwordRequired"));
@@ -127,23 +139,68 @@ export function ShareDialog({
   };
 
   const handleCopyLink = async () => {
-    if (!project) return;
+    if (!project || checking) return;
+    const token = ++attempt.current;
+    if (copyOnly) {
+      if (!editorUserId || tripShareMode(project, editorUserId) !== "copy") return;
+      setChecking(true);
+      setManualLink("");
+      try {
+        const allowed = await canCopyPublicTrip(project.id, editorUserId);
+        if (token !== attempt.current) return;
+        if (!allowed) {
+          onOpenChange(false);
+          toast.error(t("promoCopyFailed"));
+          return;
+        }
+      } catch {
+        if (token === attempt.current) toast.error(t("promoCopyFailed"));
+        return;
+      } finally {
+        if (token === attempt.current) setChecking(false);
+      }
+    }
 
-    // Always use production URL so links work everywhere (native app, preview, etc.)
-    const PRODUCTION_URL = "https://peipeigotravel.lovable.app";
-    const shareUrl = `${PRODUCTION_URL}/share/${project.id}`;
-    
+    const shareUrl = `https://peipeigotravel.lovable.app/share/${project.id}`;
     try {
       await navigator.clipboard.writeText(shareUrl);
+      if (token !== attempt.current) return;
       setCopied(true);
       toast.success(t("linkCopied"));
-      setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      toast.info(`${t("share")}: ${shareUrl}`);
+      setTimeout(() => { if (token === attempt.current) setCopied(false); }, 2000);
+    } catch {
+      if (token !== attempt.current) return;
+      // iOS WebViews may require a fresh user gesture after network I/O.
+      if (copyOnly) setManualLink(shareUrl);
+      else toast.info(`${t("share")}: ${shareUrl}`);
     }
   };
 
-  if (!project) return null;
+  if (!project || (copyOnly && tripShareMode(project, editorUserId) !== "copy")) return null;
+  const copyButton = (
+    <Button onClick={handleCopyLink} disabled={checking} className="w-full gap-2" variant="default">
+      {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+      {checking ? t("loading") : copied ? t("linkCopied") : t("copyLink")}
+    </Button>
+  );
+
+  if (copyOnly) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("copyLink")}</DialogTitle>
+            <DialogDescription>{t("sharePublicDesc")}</DialogDescription>
+          </DialogHeader>
+          {copyButton}
+          {manualLink && (
+            <Input readOnly aria-label={t("copyLink")} value={manualLink}
+              onFocus={event => event.currentTarget.select()} />
+          )}
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -225,26 +282,7 @@ export function ShareDialog({
             </div>
           )}
 
-          {/* Copy Link Button */}
-          {isPublic && (
-            <Button
-              onClick={handleCopyLink}
-              className="w-full gap-2"
-              variant="default"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-4 h-4" />
-                  {t("linkCopied")}
-                </>
-              ) : (
-                <>
-                  <Copy className="w-4 h-4" />
-                  {t("copyLink")}
-                </>
-              )}
-            </Button>
-          )}
+          {isPublic && copyButton}
 
           {/* Info text */}
           <div className="text-xs text-muted-foreground space-y-1 border-t pt-4">

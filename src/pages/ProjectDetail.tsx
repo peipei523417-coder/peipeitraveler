@@ -30,6 +30,7 @@ import { ExpiryWarningDialog } from "@/components/ExpiryWarningDialog";
 import { daysUntilDeletion } from "@/lib/trip-rules";
 import { PROJECT_RETENTION_DAYS } from "@/config/featureFlags";
 import { TripOverviewDialog } from "@/components/TripOverviewDialog";
+import { tripShareMode } from "@/lib/project-sharing";
 import { ShareDialog } from "@/components/ShareDialog";
 import { ProjectTutorials } from "@/components/ProjectTutorials";
 import { isHybridDay, placementRank, appendRank, dragRank } from "@/lib/itinerary-order";
@@ -928,6 +929,7 @@ function ProjectDetailInner() {
   const itinerary = Array.isArray(project.itinerary) ? project.itinerary : [];
   const currentDay = itinerary.find((d) => d?.dayNumber === activeDay);
   // Viewer-joined collaborators must not be able to mutate the project.
+  const shareMode = tripShareMode(project, user?.id);
   const isViewer = project.joinedRole === "viewer";
   
   // Get suggested start time based on last item's end time
@@ -1023,12 +1025,11 @@ function ProjectDetailInner() {
                 {t("tripOverview")}
               </Button>
 
-              {/* Share: same rule as the lobby — owners only, never joined members. */}
-              {!project.isJoined && (
+              {shareMode && (
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={t("share")}
+                  aria-label={shareMode === "copy" ? t("copyLink") : t("share")}
                   data-testid="project-share"
                   onClick={() => setShareOpen(true)}
                   className="rounded-xl h-9 w-9 flex-shrink-0"
@@ -1124,11 +1125,12 @@ function ProjectDetailInner() {
         daysRemaining={daysRemaining}
       />
 
-      {/* Share settings — the lobby's own dialog, unchanged */}
       <ShareDialog
-        open={shareOpen}
+        key={JSON.stringify([project.id, user?.id, shareMode])}
+        open={shareOpen && !!shareMode}
+        editorUserId={shareMode === "copy" ? user?.id : undefined}
         onOpenChange={setShareOpen}
-        project={project}
+        project={shareMode ? project : null}
         onProjectUpdate={(updated) =>
           setProject((prev) => (prev ? { ...prev, isPublic: updated.isPublic } : prev))
         }
