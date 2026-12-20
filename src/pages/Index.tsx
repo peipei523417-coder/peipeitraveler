@@ -29,6 +29,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { LoginDialog } from "@/components/LoginDialog";
 import { ExpiryWarningDialog } from "@/components/ExpiryWarningDialog";
 import { daysUntilDeletion } from "@/lib/trip-rules";
+import { supabase } from "@/integrations/supabase/client";
 import { getJoinedProjects, leaveSharedProject } from "@/lib/join-project";
 import {
   ENABLE_PRO_FEATURES,
@@ -77,8 +78,20 @@ export default function Index() {
   
   // Long-press state for mobile
   const [actionSheetProject, setActionSheetProject] = useState<TravelProject | null>(null);
-  const [joinedPending, setJoinedPending] = useState(!isJoinedLoaded);
+  const [ownedPending, setOwnedPending] = useState(true);
   const [pdfPickerOpen, setPdfPickerOpen] = useState(false);
+  const [checkingPdf, setCheckingPdf] = useState(false);
+  const pdfCheckRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    setCheckingPdf(false);
+    setPdfPickerOpen(false);
+    return () => {
+      pdfCheckRef.current?.abort();
+      pdfCheckRef.current = null;
+    };
+  }, [user?.id]);
+
+  const [joinedPending, setJoinedPending] = useState(!isJoinedLoaded);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressTriggeredRef = useRef(false);
   // Guard against rapid double-tap navigating twice
@@ -108,19 +121,25 @@ export default function Index() {
     }
 
     // loadProjects() internally skips fetch if cached & fresh (<60s)
+    let active = true;
+    setOwnedPending(true);
     loadProjects().then(fresh => {
+      if (!active) return;
       setProjects(fresh);
       setLoading(false);
     }).catch(() => {
-      setLoading(false);
+      if (active) setLoading(false);
+    }).finally(() => {
+      if (active) setOwnedPending(false);
     });
 
     // Joined projects: only fetch if not fresh
     if (!isJoinedFresh()) {
       loadJoinedProjectsData();
     }
+    return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authLoading, isLoaded]);
+  }, [authLoading, isLoaded, user?.id]);
 
   // Monotonic request id: a slower, older joined-projects query never
   // overwrites a newer one. Existing list stays visible while fetching.
@@ -443,7 +462,40 @@ export default function Index() {
 
   // "Export PDF" link in the lobby reminder: goes to the existing export
   // entry (trip overview) of the chosen owned or joined project.
-  const openProjectPdfExport = (project: TravelProject) => {
+  const openProjectPdfExport = async (project: TravelProject) => {
+    if (pdfCheckRef.current) return;
+    // A cached card can outlive membership, even if the trip stays public.
+    if (project.isJoined) {
+      if (!user?.email) return;
+      const request = new AbortController();
+      pdfCheckRef.current = request;
+      setCheckingPdf(true);
+      try {
+        const { data, error } = await supabase
+          .from("project_collaborators")
+          .select("role")
+          .eq("project_id", project.id)
+          .eq("email", user.email)
+          .abortSignal(request.signal)
+          .maybeSingle();
+        if (request.signal.aborted) return;
+        if (error) throw error;
+        if (!data || (data.role !== "editor" && data.role !== "viewer")) {
+          removeJoinedProjectFromCache(project.id);
+          setPdfPickerOpen(false);
+          toast.error(t("projectNotFound"));
+          return;
+        }
+      } catch {
+        if (!request.signal.aborted) toast.error(t("error"));
+        return;
+      } finally {
+        if (pdfCheckRef.current === request) {
+          pdfCheckRef.current = null;
+          setCheckingPdf(false);
+        }
+      }
+    }
     setPdfPickerOpen(false);
     navigate(`/project/${project.id}`, { state: { openOverview: true } });
   };
@@ -458,7 +510,7 @@ export default function Index() {
     { key: "sharedWithMe", Icon: Users, items: cachedJoined.filter(uniqueProject) },
   ] as const;
   const pdfProjects = pdfGroups.flatMap(group => group.items);
-  const pdfPending = loading || joinedPending;
+  const pdfPending = loading || ownedPending || joinedPending || checkingPdf;
   const handlePdfLinkClick = () => {
     if (pdfPending) return;
     if (pdfProjects.length === 1) openProjectPdfExport(pdfProjects[0]);
@@ -767,7 +819,10 @@ export default function Index() {
       </main>
 
       {/* Project chooser for the lobby "export PDF" link (owned and joined projects) */}
-      <Sheet open={pdfPickerOpen} onOpenChange={setPdfPickerOpen}>
+      <Sheet open={pdfPickerOpen} onOpenChange={(open) => {
+        if (!open) pdfCheckRef.current?.abort();
+        setPdfPickerOpen(open);
+      }}>
         <SheetContent side="bottom" className="rounded-t-2xl max-h-[70dvh] overflow-y-auto">
           <SheetHeader>
             <SheetTitle className="text-center">{t("pdfChooseProject")}</SheetTitle>
@@ -794,7 +849,7 @@ export default function Index() {
                 ))}
               </section>
             ))}
-            <Button variant="ghost" className="w-full justify-center h-12 rounded-xl mt-1" onClick={() => setPdfPickerOpen(false)}>
+            <Button variant="ghost" className="w-full justify-center h-12 rounded-xl mt-1" onClick={() => { pdfCheckRef.current?.abort(); setPdfPickerOpen(false); }}>
               {t("cancel")}
             </Button>
           </div>
