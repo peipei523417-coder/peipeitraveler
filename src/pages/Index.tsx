@@ -747,9 +747,7 @@ export default function Index() {
                         />
                       </div>
                       {/* One-time retention reminder, fixed directly below the first project card */}
-                      {index === 0 && (
-                        {retentionReminder}
-                      )}
+                      {index === 0 && retentionReminder}
                     </Fragment>
                   ))}
                 </div>
