@@ -1,3 +1,4 @@
+import { formatShortDate } from "@/i18n/date-utils";
 import { RecommendAppCard } from "@/components/RecommendAppCard";
 import { Fragment, useState, useEffect, useRef, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -45,7 +46,7 @@ const DAY_LIMIT_MESSAGE = "單一行程最多安排 20 天喔～";
 export default function Index() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, loading: authLoading } = useAuth();
   const isPro = ENABLE_PRO_FEATURES ? false : false; // PRO disabled in this build
   const {
@@ -76,6 +77,7 @@ export default function Index() {
   
   // Long-press state for mobile
   const [actionSheetProject, setActionSheetProject] = useState<TravelProject | null>(null);
+  const [joinedPending, setJoinedPending] = useState(!isJoinedLoaded);
   const [pdfPickerOpen, setPdfPickerOpen] = useState(false);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressTriggeredRef = useRef(false);
@@ -125,6 +127,7 @@ export default function Index() {
   const joinedReqIdRef = useRef(0);
   const loadJoinedProjectsData = async () => {
     const reqId = ++joinedReqIdRef.current;
+    setJoinedPending(true);
     try {
       const joined = await getJoinedProjects();
       if (reqId !== joinedReqIdRef.current) return;
@@ -133,7 +136,9 @@ export default function Index() {
       setJoinedProjects(filtered);
       markJoinedFetched();
     } catch {
-      // Silently fail
+      // Cached projects remain available on a failed refresh.
+    } finally {
+      if (reqId === joinedReqIdRef.current) setJoinedPending(false);
     }
   };
 
@@ -437,14 +442,27 @@ export default function Index() {
   };
 
   // "Export PDF" link in the lobby reminder: goes to the existing export
-  // entry (trip overview) of the chosen personal project.
+  // entry (trip overview) of the chosen owned or joined project.
   const openProjectPdfExport = (project: TravelProject) => {
     setPdfPickerOpen(false);
     navigate(`/project/${project.id}`, { state: { openOverview: true } });
   };
+  const seenPdfIds = new Set<string>();
+  const uniqueProject = (p: TravelProject) => {
+    if (!p.id || seenPdfIds.has(p.id)) return false;
+    seenPdfIds.add(p.id);
+    return true;
+  };
+  const pdfGroups = [
+    { key: "myProjects", Icon: Plane, items: projects.filter(uniqueProject) },
+    { key: "sharedWithMe", Icon: Users, items: cachedJoined.filter(uniqueProject) },
+  ] as const;
+  const pdfProjects = pdfGroups.flatMap(group => group.items);
+  const pdfPending = loading || joinedPending;
   const handlePdfLinkClick = () => {
-    if (projects.length === 1) openProjectPdfExport(projects[0]);
-    else if (projects.length > 1) setPdfPickerOpen(true);
+    if (pdfPending) return;
+    if (pdfProjects.length === 1) openProjectPdfExport(pdfProjects[0]);
+    else if (pdfProjects.length > 1) setPdfPickerOpen(true);
   };
 
   const handleProjectClick = (project: TravelProject) => {
@@ -543,6 +561,41 @@ export default function Index() {
       </div>
     );
   }
+
+  const retentionReminder = (
+    <div className="col-span-full flex items-center gap-2.5 rounded-xl border border-sky-100 bg-sky-50/70 px-3.5 py-2.5">
+      <Info className="w-4 h-4 shrink-0 text-[#F59E0B]" />
+      <div className="flex min-w-0 flex-col gap-0.5 text-xs leading-relaxed text-slate-600">
+        <span className="whitespace-nowrap">{t("retentionReminderLine1")}</span>
+        <span className="whitespace-nowrap">
+          {(() => {
+            const line = t("retentionReminderLine2");
+            const link = t("retentionReminderLinkText");
+            const at = line.indexOf(link);
+            const linkButton = (label: string) => (
+              <button
+                type="button"
+                onClick={handlePdfLinkClick}
+                disabled={pdfPending}
+                aria-busy={pdfPending}
+                className="-my-2 py-2 font-bold text-primary underline underline-offset-2 touch-manipulation"
+              >
+                {label}
+              </button>
+            );
+            if (at < 0) return linkButton(line);
+            return (
+              <>
+                {line.slice(0, at)}
+                {linkButton(link)}
+                {line.slice(at + link.length)}
+              </>
+            );
+          })()}
+        </span>
+      </div>
+    </div>
+  );
 
   // Show skeleton while loading
   if (loading && !isLoaded) {
@@ -643,36 +696,7 @@ export default function Index() {
                       </div>
                       {/* One-time retention reminder, fixed directly below the first project card */}
                       {index === 0 && (
-                        <div className="col-span-full flex items-center gap-2.5 rounded-xl border border-sky-100 bg-sky-50/70 px-3.5 py-2.5">
-                          <Info className="w-4 h-4 shrink-0 text-[#F59E0B]" />
-                          <div className="flex min-w-0 flex-col gap-0.5 text-xs leading-relaxed text-slate-600">
-                            <span className="whitespace-nowrap">{t("retentionReminderLine1")}</span>
-                            <span className="whitespace-nowrap">
-                              {(() => {
-                                const line = t("retentionReminderLine2");
-                                const link = t("retentionReminderLinkText");
-                                const at = line.indexOf(link);
-                                const linkButton = (label: string) => (
-                                  <button
-                                    type="button"
-                                    onClick={handlePdfLinkClick}
-                                    className="-my-2 py-2 font-bold text-primary underline underline-offset-2 touch-manipulation"
-                                  >
-                                    {label}
-                                  </button>
-                                );
-                                if (at < 0) return linkButton(line);
-                                return (
-                                  <>
-                                    {line.slice(0, at)}
-                                    {linkButton(link)}
-                                    {line.slice(at + link.length)}
-                                  </>
-                                );
-                              })()}
-                            </span>
-                          </div>
-                        </div>
+                        {retentionReminder}
                       )}
                     </Fragment>
                   ))}
@@ -708,30 +732,32 @@ export default function Index() {
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {cachedJoined.map((project) => (
-                    <div
-                      key={project.id}
-                      onTouchStart={() => handleTouchStart(project)}
-                      onTouchEnd={handleTouchEnd}
-                      onTouchCancel={handleTouchCancel}
-                      onTouchMove={handleTouchMove}
-                      onContextMenu={(e) => {
-                        e.preventDefault();
-                        setActionSheetProject(project);
-                      }}
-                    >
-                      <ProjectCard
-                        project={project}
-                        onClick={handleProjectClick}
-                        onEdit={(p) => setEditingProject(p)}
-                        onDelete={(p) => {
-                          setDeletingProject(p);
-                          setDeleteDialogOpen(true);
+                  {cachedJoined.map((project, index) => (
+                    <Fragment key={project.id}>
+                      <div
+                        onTouchStart={() => handleTouchStart(project)}
+                        onTouchEnd={handleTouchEnd}
+                        onTouchCancel={handleTouchCancel}
+                        onTouchMove={handleTouchMove}
+                        onContextMenu={(e) => {
+                          e.preventDefault();
+                          setActionSheetProject(project);
                         }}
-                        onDuplicate={handleDuplicateProject}
-                        onShare={handleShareProject}
-                      />
-                    </div>
+                      >
+                        <ProjectCard
+                          project={project}
+                          onClick={handleProjectClick}
+                          onEdit={(p) => setEditingProject(p)}
+                          onDelete={(p) => {
+                            setDeletingProject(p);
+                            setDeleteDialogOpen(true);
+                          }}
+                          onDuplicate={handleDuplicateProject}
+                          onShare={handleShareProject}
+                        />
+                      </div>
+                      {projects.length === 0 && index === 0 && retentionReminder}
+                    </Fragment>
                   ))}
                 </div>
               </>
@@ -740,22 +766,33 @@ export default function Index() {
         )}
       </main>
 
-      {/* Project chooser for the lobby "export PDF" link (several personal projects) */}
+      {/* Project chooser for the lobby "export PDF" link (owned and joined projects) */}
       <Sheet open={pdfPickerOpen} onOpenChange={setPdfPickerOpen}>
         <SheetContent side="bottom" className="rounded-t-2xl max-h-[70dvh] overflow-y-auto">
           <SheetHeader>
             <SheetTitle className="text-center">{t("pdfChooseProject")}</SheetTitle>
           </SheetHeader>
           <div className="flex flex-col gap-2 py-4">
-            {projects.map((p) => (
-              <Button
-                key={p.id}
-                variant="outline"
-                className="w-full justify-start h-12 rounded-xl"
-                onClick={() => openProjectPdfExport(p)}
-              >
-                <span className="truncate">{p.name}</span>
-              </Button>
+            {pdfPending ? <p role="status">{t("loading")}</p> : pdfGroups.map(({ key, Icon, items }) => items.length > 0 && (
+              <section key={key} className="flex flex-col gap-2">
+                <h3 className="flex items-center gap-2 text-sm font-semibold">
+                  <Icon aria-hidden="true" className="h-4 w-4 text-primary" />
+                  {t(key)}
+                </h3>
+                {items.map(p => (
+                  <Button
+                    key={p.id}
+                    variant="outline"
+                    className="w-full justify-between gap-2 h-12 rounded-xl"
+                    onClick={() => openProjectPdfExport(p)}
+                  >
+                    <span className="truncate">{p.name}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {formatShortDate(p.startDate, i18n.language)} - {formatShortDate(p.endDate, i18n.language)}
+                    </span>
+                  </Button>
+                ))}
+              </section>
             ))}
             <Button variant="ghost" className="w-full justify-center h-12 rounded-xl mt-1" onClick={() => setPdfPickerOpen(false)}>
               {t("cancel")}
