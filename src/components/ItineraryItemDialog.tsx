@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Clock, CalendarArrowUp, Image as ImageIcon, Palette, AlertCircle, MapPin, DollarSign, Users, Camera as CameraIcon, FileImage, Link as LinkIcon, Plus, Minus } from "lucide-react";
+import { Clock, CalendarArrowUp, ChevronRight, Image as ImageIcon, Palette, AlertCircle, MapPin, DollarSign, Users, Camera as CameraIcon, FileImage, Link as LinkIcon, Plus, Minus } from "lucide-react";
 
 import { GoogleMapsInput } from "@/components/GoogleMapsInput";
 import { SimpleTimePicker, getNextAvailableTime, isTimeBefore } from "@/components/SimpleTimePicker";
@@ -443,7 +443,7 @@ export function ItineraryItemDialog({
           }}
           className="sm:max-w-md rounded-2xl max-h-[92dvh] sm:max-h-[90vh] overflow-hidden overflow-x-hidden flex flex-col p-0 gap-0 touch-manipulation w-[calc(100vw-1rem)] max-w-md">
           <DialogHeader className="shrink-0 px-5 pt-3 pb-2 sm:px-6 sm:pt-6 sm:pb-3 border-b border-border bg-background">
-            <div className="flex items-center gap-3 pr-8">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pr-8">
               <DialogTitle className="text-lg sm:text-xl">
                 {mode === "create" ? t("addItem") : t("editItem")}
               </DialogTitle>
@@ -452,10 +452,13 @@ export function ItineraryItemDialog({
                   type="button"
                   data-coach="move-date"
                   onClick={() => setMoveSheetOpen(true)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-orange-50 text-orange-700 hover:bg-orange-100 text-sm font-medium py-1.5 px-3 touch-manipulation"
+                  aria-haspopup="dialog"
+                  className="inline-flex min-h-11 max-w-full items-center justify-center gap-1.5 rounded-full border py-1.5 pl-3 pr-2 text-[15px] font-semibold leading-5 touch-manipulation active:brightness-95 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+                  style={{ backgroundColor: "#FFE9CC", borderColor: "#FDBA74", color: "#A84405" }}
                 >
                   <CalendarArrowUp className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {t("moveDate")}
+                  <span>{t("moveDate")}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
               )}
             </div>
